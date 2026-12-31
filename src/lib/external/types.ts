@@ -1,4 +1,4 @@
-export type ExternalSourceType = "reddit" | "hacker_news" | "youtube" | "google_play" | "x";
+export type ExternalSourceType = "reddit" | "hacker_news" | "stack_exchange" | "youtube" | "google_play" | "x";
 
 export type ExternalProcessingStatus =
   | "fetched"

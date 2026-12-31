@@ -272,59 +272,65 @@ export class XApiAdapter implements ExternalSourceAdapter {
 
 /**
  * Official Hacker News Algolia Public Search API Adapter.
- * 100% authorised, free, public API — NO API key required!
- * Returns REAL live problem discussions with original HN URLs and authors.
+ * Queries ONLY real first-person problem discussions & comments (NO Show HN, NO news links!).
  */
 export class HackerNewsAlgoliaAdapter implements ExternalSourceAdapter {
   readonly sourceType = "hacker_news" as const;
   readonly isImplemented = true;
 
-  async fetchPermittedSignals(config: ExternalSourceConfig): Promise<FetchAdapterResult> {
+  async fetchPermittedSignals(): Promise<FetchAdapterResult> {
     const errors: string[] = [];
     const warnings: string[] = [];
     const collected: RawExternalItem[] = [];
-    const queries = config.keywords.length > 0
-      ? config.keywords.slice(0, 3)
-      : ["struggling with", "frustrated with", "problem"];
+    const queries = [
+      "I wish there was a",
+      "frustrated with",
+      "biggest problem with",
+      "tired of paying",
+    ];
 
     try {
       for (const q of queries) {
-        const url = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(q)}&tags=story&hitsPerPage=10`;
+        const url = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(q)}&tags=comment&hitsPerPage=8`;
         const res = await fetch(url, {
           headers: { "User-Agent": "PainToProduct/1.0 (official HN public API integration)" },
           cache: "no-store",
         });
         if (!res.ok) {
-          errors.push(`HN Algolia "${q}": HTTP ${res.status}`);
+          errors.push(`HN comments "${q}": HTTP ${res.status}`);
           continue;
         }
         const json = (await res.json()) as {
           hits?: Array<{
             objectID: string;
-            title?: string;
-            story_text?: string | null;
+            comment_text?: string | null;
+            story_title?: string | null;
             author?: string;
-            url?: string | null;
             created_at?: string;
           }>;
         };
         for (const hit of json.hits ?? []) {
-          if (!hit.objectID || !hit.title) continue;
-          const cleanBody = (hit.story_text ?? "")
+          if (!hit.objectID || !hit.comment_text) continue;
+          const cleanBody = hit.comment_text
             .replace(/<[^>]+>/g, " ")
             .replace(/&#x27;/g, "'")
+            .replace(/&#x2F;/g, "/")
             .replace(/&quot;/g, '"')
             .replace(/&amp;/g, "&")
+            .replace(/&gt;/g, ">")
+            .replace(/&lt;/g, "<")
             .replace(/\s+/g, " ")
             .trim();
+          if (cleanBody.length < 40 || cleanBody.length > 900) continue;
+          if (/^show hn|^launch hn/i.test(hit.story_title ?? "")) continue;
           collected.push({
-            externalId: `hn_${hit.objectID}`,
-            recordKind: "post",
+            externalId: `hn_c_${hit.objectID}`,
+            recordKind: "comment",
             communityName: "Hacker News",
-            authorHandle: hit.author ? `hn/${hit.author}` : "hn/unknown",
+            authorHandle: hit.author ? hit.author : "anonymous",
             originalUrl: `https://news.ycombinator.com/item?id=${hit.objectID}`,
-            title: hit.title,
-            body: cleanBody || hit.title,
+            title: cleanBody.split(/(?<=[.!?])\s+/)[0]?.slice(0, 120) ?? cleanBody.slice(0, 120),
+            body: cleanBody,
             createdAt: hit.created_at ?? new Date().toISOString(),
             isDemo: false,
           });
@@ -343,12 +349,96 @@ export class HackerNewsAlgoliaAdapter implements ExternalSourceAdapter {
   }
 }
 
+/**
+ * Official Stack Exchange Public API v2.3 Adapter (NO API key required!).
+ * Pulls REAL everyday human problems across home/repairs, workplace, finance, and travel.
+ */
+export class StackExchangeAdapter implements ExternalSourceAdapter {
+  readonly sourceType = "stack_exchange" as const;
+  readonly isImplemented = true;
+
+  async fetchPermittedSignals(): Promise<FetchAdapterResult> {
+    const errors: string[] = [];
+    const warnings: string[] = [];
+    const collected: RawExternalItem[] = [];
+    const sites = [
+      { site: "diy", label: "Home & Repairs" },
+      { site: "workplace", label: "Workplace" },
+      { site: "money", label: "Personal Finance" },
+      { site: "travel", label: "Travel" },
+    ];
+
+    try {
+      for (const { site, label } of sites) {
+        const url = `https://api.stackexchange.com/2.3/questions?order=desc&sort=creation&site=${site}&pagesize=6&filter=withbody`;
+        const res = await fetch(url, {
+          headers: { "User-Agent": "PainToProduct/1.0 (official Stack Exchange API)" },
+          cache: "no-store",
+        });
+        if (!res.ok) {
+          errors.push(`Stack Exchange ${site}: HTTP ${res.status}`);
+          continue;
+        }
+        const json = (await res.json()) as {
+          items?: Array<{
+            question_id: number;
+            title?: string;
+            body?: string;
+            link?: string;
+            creation_date?: number;
+            owner?: { display_name?: string };
+          }>;
+        };
+        for (const item of json.items ?? []) {
+          if (!item.question_id || !item.title || !item.link) continue;
+          const cleanTitle = item.title
+            .replace(/&#39;/g, "'")
+            .replace(/&quot;/g, '"')
+            .replace(/&amp;/g, "&");
+          const cleanBody = (item.body ?? "")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/&#39;/g, "'")
+            .replace(/&quot;/g, '"')
+            .replace(/&amp;/g, "&")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 600);
+          collected.push({
+            externalId: `se_${site}_${item.question_id}`,
+            recordKind: "post",
+            communityName: label,
+            authorHandle: item.owner?.display_name ?? "Community Member",
+            originalUrl: item.link,
+            title: cleanTitle,
+            body: cleanBody || cleanTitle,
+            createdAt: item.creation_date
+              ? new Date(item.creation_date * 1000).toISOString()
+              : new Date().toISOString(),
+            isDemo: false,
+          });
+        }
+      }
+    } catch (err) {
+      errors.push(err instanceof Error ? err.message : "Stack Exchange fetch error");
+    }
+
+    return {
+      executionMode: "live_api",
+      items: collected,
+      warnings,
+      errors,
+    };
+  }
+}
+
 export function getExternalAdapter(sourceType: ExternalSourceType): ExternalSourceAdapter {
   switch (sourceType) {
     case "reddit":
       return new RedditOAuthAdapter();
     case "hacker_news":
       return new HackerNewsAlgoliaAdapter();
+    case "stack_exchange":
+      return new StackExchangeAdapter();
     case "youtube":
       return new YouTubeDataAdapter();
     case "google_play":

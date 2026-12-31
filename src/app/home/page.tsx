@@ -30,11 +30,15 @@ export default function HomeFeedPage() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/v1/external/overview?source=hacker_news", { cache: "no-store" })
+    fetch("/api/v1/external/overview", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: { data?: { records?: ExternalSourceRecord[] } } | null) => {
         if (!active || !payload?.data?.records) return;
-        setLiveSignals(payload.data.records.filter((r) => !r.isDemo && r.isProblemSignal));
+        setLiveSignals(
+          payload.data.records.filter(
+            (r) => !r.isDemo && r.isProblemSignal && Boolean(r.extractedProblemStatement)
+          )
+        );
       })
       .catch(() => undefined);
     return () => {
@@ -215,56 +219,91 @@ export default function HomeFeedPage() {
         </div>
       )}
 
-      {/* Live real external posts (clearly attributed as Hacker News, NOT native posts) */}
+      {/* Real reframed problems people are facing across platforms (NO news!) */}
       {liveSignals.length > 0 && (
         <div>
           <div className="flex items-center justify-between border-b border-[#E3E8DF] bg-[#F8FAF6] px-4 py-2.5 text-xs sm:px-5">
             <span className="flex items-center gap-1.5 font-semibold text-[#17211B]">
-              <Globe className="h-3.5 w-3.5 text-[#6F914F]" />
-              Live from Hacker News
+              <Sparkles className="h-3.5 w-3.5 text-[#6F914F]" />
+              Real Problems People Are Facing
             </span>
             <Link href="/intelligence/external" className="font-medium text-[#6F914F] hover:underline">
-              Review queue →
+              Manage sources →
             </Link>
           </div>
-          {liveSignals.slice(0, filteredPosts.length > 0 ? 5 : 20).map((sig) => (
-            <article
-              key={sig.id}
-              className="border-b border-[#E3E8DF] px-4 py-3.5 transition-colors hover:bg-[#FAFBF9] sm:px-5"
-            >
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F4F9EB] text-xs font-bold text-[#4A6830]">
-                  HN
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-1.5 text-[13px]">
-                    <span className="font-semibold text-[#17211B]">{sig.attribution.authorHandle}</span>
-                    <span className="text-[#68746B]">· Hacker News</span>
-                    <span className="text-[#68746B]">· {timeAgo(sig.attribution.collectedAt)}</span>
+          {liveSignals.slice(0, 24).map((sig) => {
+            const voted = store.followedClusterIds.includes(`ext-${sig.id}`);
+            const initials = sig.attribution.authorHandle
+              .replace(/^[^a-zA-Z0-9]+/, "")
+              .slice(0, 2)
+              .toUpperCase() || "P";
+            return (
+              <article
+                key={sig.id}
+                onDoubleClick={() => handleStatementDoubleTap(`ext-${sig.id}`, voted)}
+                className="relative select-none border-b border-[#E3E8DF] px-4 py-4 transition-colors hover:bg-[#FAFBF9] sm:px-5"
+              >
+                {statementBurstId === `ext-${sig.id}` && (
+                  <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+                    <div className="flex flex-col items-center gap-1 rounded-3xl bg-[#17211B]/85 px-6 py-4 text-white shadow-xl animate-bounce">
+                      <Hand className="h-8 w-8 text-[#D9F2A2]" />
+                      <span className="text-xs font-semibold">Yes, this is real</span>
+                    </div>
                   </div>
-                  <p className="mt-1 text-[15px] font-semibold leading-snug text-[#17211B]">
-                    {sig.rawTitle}
-                  </p>
-                  {sig.rawBody && sig.rawBody !== sig.rawTitle && (
-                    <p className="mt-1 line-clamp-3 text-[14px] leading-relaxed text-[#38443C]">
-                      {sig.rawBody}
+                )}
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#17211B] text-xs font-bold text-[#D9F2A2]">
+                    {initials}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-1.5 text-[13px]">
+                      <span className="font-semibold text-[#17211B]">
+                        {sig.attribution.authorHandle}
+                      </span>
+                      <span className="text-[#68746B]">· {sig.attribution.communityName}</span>
+                      <span className="text-[#68746B]">· {timeAgo(sig.attribution.collectedAt)}</span>
+                    </div>
+
+                    {/* Reframed, understood problem statement */}
+                    <p className="mt-1.5 text-[15.5px] font-semibold leading-snug text-[#17211B]">
+                      {sig.extractedProblemStatement ?? sig.rawTitle}
                     </p>
-                  )}
-                  <div className="mt-2 flex items-center gap-3 text-xs">
-                    <a
-                      href={sig.attribution.originalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-medium text-[#6F914F] hover:underline"
-                    >
-                      Open on Hacker News <ExternalLink className="h-3 w-3" />
-                    </a>
-                    <span className="text-[11px] text-[#68746B]">External signal</span>
+
+                    {/* Original person's words underneath */}
+                    {sig.rawBody && (
+                      <p className="mt-1.5 line-clamp-3 border-l-2 border-[#DDE4DA] pl-2.5 text-[13px] leading-relaxed text-[#4E5A51]">
+                        &ldquo;{sig.rawBody}&rdquo;
+                      </p>
+                    )}
+
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <button
+                        onClick={() => toggleFollowCluster(`ext-${sig.id}`)}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium transition-colors cursor-pointer",
+                          voted
+                            ? "bg-[#D9F2A2] text-[#17211B]"
+                            : "bg-[#F5F6F3] text-[#38443C] hover:bg-[#E7ECE4]"
+                        )}
+                      >
+                        <Hand className="h-3.5 w-3.5" />
+                        {voted ? "I face this too" : "Real problem"}
+                      </button>
+
+                      <a
+                        href={sig.attribution.originalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-[#6F914F] hover:underline"
+                      >
+                        Original post <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
 

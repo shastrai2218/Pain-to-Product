@@ -227,11 +227,20 @@ export default function ExternalIntelligencePage() {
             <Button
               variant="primary"
               size="sm"
-              onClick={() => handleRunIngestion("src-hn-live", "Hacker News (Live)")}
+              onClick={() => handleRunIngestion("src-se-live", "Stack Exchange")}
               disabled={ingesting}
             >
               {ingesting ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
-              Fetch Live Hacker News
+              Fetch Real Problems (SE)
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleRunIngestion("src-hn-live", "HN Pain Comments")}
+              disabled={ingesting}
+            >
+              {ingesting ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
+              Fetch HN Pain Comments
             </Button>
             <Button
               variant="secondary"
@@ -411,7 +420,8 @@ export default function ExternalIntelligencePage() {
           aria-label="Filter by source"
         >
           <option value="all">All Sources</option>
-          <option value="hacker_news">Hacker News (Live)</option>
+          <option value="stack_exchange">Stack Exchange (Live)</option>
+          <option value="hacker_news">HN Pain Comments (Live)</option>
           <option value="reddit">Reddit</option>
           <option value="youtube">YouTube (stub)</option>
           <option value="google_play">Google Play (stub)</option>
