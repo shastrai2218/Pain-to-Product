@@ -20,6 +20,7 @@ export interface MergedProblemGroup {
   categoryLabel: string;
   title: string;
   wellDefinedStatement: string;
+  startupIdea: string;
   summaryPoints: string[];
   peopleCount: number;
   totalConfirmations: number;
@@ -49,54 +50,66 @@ export function classifyProblemCategory(text: string, fallback = "consumer"): st
   return fallback;
 }
 
-const WELL_DEFINED_TEMPLATES: Record<string, (n: number) => { title: string; lead: string }> = {
+const WELL_DEFINED_TEMPLATES: Record<string, (n: number) => { title: string; lead: string; startupIdea: string }> = {
   infrastructure: (n) => ({
     title: "Recurring Infrastructure & Utility Breakdowns",
     lead: `${n} people reported unresolved civic infrastructure friction affecting daily safety and access.`,
+    startupIdea: "A citizen-verified issue tracker that alerts local ward teams & contractors with photo proof of completion.",
   }),
   transportation: (n) => ({
     title: "Travel, Commute & Cross-Border Friction",
     lead: `${n} people reported delays, booking/insurance confusion, or visa and transit obstacles.`,
+    startupIdea: "A plain-English travel & visa checklist assistant comparing card insurance rules and live eligibility before booking.",
   }),
   housing: (n) => ({
     title: "Home Maintenance, Repair & Rental Issues",
     lead: `${n} people reported recurring problems maintaining homes, resolving repairs, or navigating rentals.`,
+    startupIdea: "A photo-guided home repair diagnostics tool paired with vetted local specialists and transparent move-in checklists.",
   }),
   finance: (n) => ({
     title: "Tax, Credit, Lease & Billing Complexity",
     lead: `${n} people reported confusion or unexpected costs around taxes, credit cards, leases, or payments.`,
+    startupIdea: "An automated bill, tax, and lease-buyout calculator that flags hidden charges before you pay.",
   }),
   employment: (n) => ({
     title: "Workplace, Freelancing & Career Friction",
     lead: `${n} people reported hurdles managing workplace processes, freelancing transitions, or job expectations.`,
+    startupIdea: "A lightweight transition toolkit helping freelancers & employees handle contracts, docs, and proof of work.",
   }),
   healthcare: (n) => ({
     title: "Health, Nutrition & Care Access Gaps",
     lead: `${n} people reported practical obstacles maintaining health, accessing clear guidance, or navigating care.`,
+    startupIdea: "A simple everyday nutrition & care-navigation companion translating complex health choices into daily habits.",
   }),
   education: (n) => ({
     title: "Education & Assessment Pain Points",
     lead: `${n} people reported friction with grading transparency, coursework, or learning workflows.`,
+    startupIdea: "A transparent rubric & project-portfolio assessment workflow for students, teachers, and recruiters.",
   }),
   agriculture: (n) => ({
     title: "Agricultural Operations & Supply-Chain Losses",
     lead: `${n} people reported farm-gate, pricing, or input challenges hurting crop outcomes.`,
+    startupIdea: "A voice-first local mandi pricing & shared cold-storage booking tool for smallholder farmers.",
   }),
   environment: (n) => ({
     title: "Waste, Pollution & Local Environment Issues",
     lead: `${n} people reported environmental and sanitation problems degrading daily living quality.`,
+    startupIdea: "A hyperlocal waste-pickup verification & air/water quality alert network for neighbourhoods.",
   }),
   consumer: (n) => ({
     title: "Everyday Consumer Product & Service Gaps",
     lead: `${n} people reported unmet needs around everyday tools, repairs, warranties, or consumer products.`,
+    startupIdea: "A transparent product/repair comparison & warranty tracking assistant protecting buyers after checkout.",
   }),
   government: (n) => ({
     title: "Public Service & Regulatory Process Friction",
     lead: `${n} people reported slow, unclear, or rigid legal, permit, or municipal procedures.`,
+    startupIdea: "A step-by-step document & compliance readiness assistant cutting rejections on government forms.",
   }),
   technology: (n) => ({
     title: "Software Usability & Platform Limitations",
     lead: `${n} people reported frustrating workflows, missing features, or reliability limits in digital tools.`,
+    startupIdea: "A focused single-purpose utility replacing clunky multi-step software workflows with one click.",
   }),
 };
 
@@ -171,6 +184,7 @@ export function buildUnifiedAndMergedProblems(
         categoryLabel: catLabel,
         title: tpl.title,
         wellDefinedStatement: `${tpl.lead} Specifically: ${summaryPoints.slice(0, 3).join("; ")}.`,
+        startupIdea: tpl.startupIdea,
         summaryPoints,
         peopleCount: uniqueAuthors.size,
         totalConfirmations: items.reduce((sum, i) => sum + i.confirmations, 0),

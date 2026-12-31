@@ -12,21 +12,26 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronUp,
+  Lightbulb,
+  ShieldCheck,
+  X,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { Badge, Card, EmptyState, SectionHeader } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, SectionHeader } from "@/components/ui";
 import { useStore } from "@/lib/store";
-import { buildUnifiedAndMergedProblems } from "@/lib/problem-grouping";
+import { buildUnifiedAndMergedProblems, type MergedProblemGroup } from "@/lib/problem-grouping";
 import { cn } from "@/lib/utils";
 import type { ExternalSourceRecord } from "@/lib/external/types";
 
 export default function ExplorePage() {
-  const { store, toggleFollowCluster } = useStore();
+  const { store, toggleFollowCluster, toast } = useStore();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [externalRecords, setExternalRecords] = useState<ExternalSourceRecord[]>([]);
   const [expandedGroupId, setExpandedGroupId] = useState<string | null>(null);
   const [burstId, setBurstId] = useState<string | null>(null);
+  const [introGroup, setIntroGroup] = useState<MergedProblemGroup | null>(null);
+  const [founderPitch, setFounderPitch] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -89,8 +94,8 @@ export default function ExplorePage() {
   return (
     <AppShell wide>
       <SectionHeader
-        title="Explore Problem Statements"
-        description="Related real-world problems are automatically merged into clear, well-defined problem statements — with every original voice preserved."
+        title="Well-Defined Problem Statements"
+        description="Real problems reframed into clear startup ideas. People vote if it's real — founders request consent-based intros to reach their first customers."
       />
 
       {/* Search bar */}
@@ -202,6 +207,14 @@ export default function ExplorePage() {
                       {group.wellDefinedStatement}
                     </p>
 
+                    {/* Framed Startup Idea Angle */}
+                    <div className="mt-3 rounded-xl border border-[#DCE6D0] bg-white px-3 py-2.5 text-xs">
+                      <div className="flex items-center gap-1.5 font-semibold text-[#4A6830]">
+                        <Lightbulb className="h-3.5 w-3.5" /> Startup Idea Angle
+                      </div>
+                      <p className="mt-0.5 leading-relaxed text-[#2E3A32]">{group.startupIdea}</p>
+                    </div>
+
                     {/* Key points extracted */}
                     <ul className="mt-3 space-y-1.5 border-t border-[#E3EBD9] pt-3 text-xs text-[#38443C]">
                       {(expanded ? group.items : group.items.slice(0, 3)).map((item) => (
@@ -265,12 +278,14 @@ export default function ExplorePage() {
                       <Hand className="h-3.5 w-3.5" />
                       {voted ? `Confirmed (${group.totalConfirmations + 1})` : `Yes, I face this too (${group.totalConfirmations})`}
                     </button>
-                    <Link
-                      href="/opportunities"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#4A6830] hover:underline"
+                    <button
+                      type="button"
+                      onClick={() => setIntroGroup(group)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#6F914F] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#4A6830] hover:bg-[#EAF1E2] cursor-pointer"
                     >
-                      Turn into idea <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
+                      <Users className="h-3.5 w-3.5" />
+                      Get First Customers ({group.peopleCount})
+                    </button>
                   </div>
                 </Card>
               );
@@ -356,6 +371,72 @@ export default function ExplorePage() {
           </div>
         )}
       </section>
+      {/* Consent-First "Get First Customers" Modal */}
+      {introGroup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211B]/45 p-4 backdrop-blur-[2px]">
+          <Card className="w-full max-w-lg p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <Badge variant="lime">First Customers Marketplace</Badge>
+                <h2 className="mt-2 text-lg font-semibold text-[#17211B]">
+                  Request Verified Customer Intros
+                </h2>
+              </div>
+              <button
+                onClick={() => setIntroGroup(null)}
+                className="rounded-full p-1.5 text-[#68746B] hover:bg-[#EDF0EB] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-3 rounded-xl bg-[#F5F6F3] p-3 text-xs text-[#2E3A32]">
+              <strong>Problem:</strong> {introGroup.title} ({introGroup.peopleCount} real voices confirmed)
+              <div className="mt-1 text-[#4A6830]">
+                <strong>Idea:</strong> {introGroup.startupIdea}
+              </div>
+            </div>
+
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#C7DFB1] bg-[#F8FBF3] p-3 text-[11.5px] text-[#38443C]">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#4A6830]" />
+              <span>
+                <strong>Privacy &amp; Consent First:</strong> We never sell or expose anyone&apos;s private contact info without consent. When you submit an intro request, affected reporters choose whether to opt in as your first beta user or paid pilot customer.
+              </span>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                toast(
+                  "First-customer intro requested",
+                  `Sent for "${introGroup.title}". Opted-in reporters will be notified once verified.`,
+                  "success"
+                );
+                setFounderPitch("");
+                setIntroGroup(null);
+              }}
+              className="mt-4 space-y-3"
+            >
+              <textarea
+                value={founderPitch}
+                onChange={(e) => setFounderPitch(e.target.value)}
+                rows={3}
+                placeholder="Briefly describe what you're building and how it solves this problem..."
+                className="w-full rounded-xl border border-[#DDE4DA] p-3 text-xs outline-none focus:border-[#6F914F]"
+                required
+              />
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="ghost" size="sm" onClick={() => setIntroGroup(null)}>
+                  Cancel
+                </Button>
+                <Button type="submit" size="sm">
+                  Request Consent-Based Intros
+                </Button>
+              </div>
+            </form>
+          </Card>
+        </div>
+      )}
     </AppShell>
   );
 }

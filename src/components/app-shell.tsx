@@ -32,10 +32,9 @@ import { ProblemComposerModal } from "./problem-composer";
 
 const SOCIAL_NAV = [
   { href: "/home", label: "Home", icon: Home },
-  { href: "/explore", label: "Explore", icon: Compass },
+  { href: "/explore", label: "Problems", icon: Compass },
   { href: "/trending", label: "Trending", icon: Flame },
-  { href: "/opportunities", label: "Ideas", icon: Lightbulb },
-  { href: "/launch", label: "Launches", icon: Rocket },
+  { href: "/opportunities", label: "Startup Ideas", icon: Lightbulb },
   { href: "/notifications", label: "Alerts", icon: Bell },
   { href: "/messages", label: "Messages", icon: MessageCircle },
   { href: "/profile", label: "Profile", icon: User },
@@ -47,6 +46,7 @@ const MORE_NAV = [
   { href: "/validation", label: "Validation Lab", icon: FlaskConical },
   { href: "/workspace", label: "Founder Workspace", icon: Briefcase },
   { href: "/saved", label: "Saved", icon: Bookmark },
+  { href: "/launch", label: "Early Prototypes", icon: Rocket },
   { href: "/organisations", label: "Organisations", icon: Building2 },
   { href: "/admin", label: "Moderation & Admin", icon: ShieldCheck },
 ];
@@ -263,14 +263,14 @@ export function AppShell({
                   {topClusters.length === 0 ? (
                     <div className="space-y-3">
                       <p className="text-xs leading-relaxed text-[#68746B]">
-                        No native clusters yet. Post a real problem or browse live discussions pulled from Hacker News.
+                        People post real problems. We turn them into well-defined problem statements &amp; startup ideas — and connect founders with their first consenting customers.
                       </p>
                       <Link
-                        href="/intelligence/external"
+                        href="/explore"
                         className="flex items-center justify-between rounded-xl bg-[#F4F9EB] px-3 py-2.5 text-xs font-semibold text-[#17211B] hover:bg-[#E7F2D4]"
                       >
                         <span className="flex items-center gap-2">
-                          <Globe className="h-4 w-4 text-[#6F914F]" /> Live Hacker News feed
+                          <Compass className="h-4 w-4 text-[#6F914F]" /> Browse Problem Statements
                         </span>
                         <span className="text-[#4A6830]">→</span>
                       </Link>
