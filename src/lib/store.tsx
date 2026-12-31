@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { INITIAL_STORE } from "./seed-data";
+import { createSupabaseBrowserClient } from "./supabase/browser";
 import { uid } from "./utils";
 import type {
   BetaTesterRequest,
@@ -147,13 +148,118 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    const supabase = createSupabaseBrowserClient();
+
+    const applySupabaseUser = (user: {
+      id: string;
+      email?: string;
+      user_metadata?: Record<string, unknown>;
+      email_confirmed_at?: string | null;
+    } | null) => {
+      if (!active) return;
+      if (!user) {
+        setIsAuthenticated(false);
+        setStore((prev) => ({ ...prev, currentUserId: "" }));
+        return;
+      }
+      const meta = user.user_metadata ?? {};
+      const fullName =
+        (typeof meta.full_name === "string" && meta.full_name.trim()) ||
+        (typeof meta.name === "string" && meta.name.trim()) ||
+        user.email?.split("@")[0] ||
+        "Member";
+      const initials = fullName
+        .split(/\s+/)
+        .map((p) => p[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase() || "M";
+      const username =
+        (user.email?.split("@")[0] ?? fullName)
+          .toLowerCase()
+          .replace(/[^a-z0-9_]/g, "_")
+          .slice(0, 24) || "member";
+
+      const profile: UserProfile = {
+        id: user.id,
+        email: user.email ?? "",
+        name: fullName,
+        username,
+        avatarColor: "#6F914F",
+        initials,
+        bio: "",
+        location: "",
+        locationPublic: false,
+        userRole: "contributor",
+        systemRole: "user",
+        interests: [],
+        industries: [],
+        expertise: [],
+        onboardingCompleted: true,
+        isVerified: Boolean(user.email_confirmed_at || meta.email_verified),
+        consentBetaMatching: false,
+        consentInterviews: false,
+        followersCount: 0,
+        followingCount: 0,
+        isDemo: false,
+        createdAt: new Date().toISOString(),
+      };
+
+      setStore((prev) => {
+        const exists = prev.users.some((u) => u.id === profile.id);
+        return {
+          ...prev,
+          users: exists
+            ? prev.users.map((u) => (u.id === profile.id ? { ...u, name: profile.name, email: profile.email, initials: profile.initials, isVerified: profile.isVerified } : u))
+            : [profile, ...prev.users],
+          currentUserId: profile.id,
+        };
+      });
+      setIsAuthenticated(true);
+    };
+
+    if (supabase) {
+      void supabase.auth.getUser().then(({ data }) => {
+        applySupabaseUser(data?.user ?? null);
+      });
+      const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+        applySupabaseUser(session?.user ?? null);
+      });
+      return () => {
+        active = false;
+        sub?.subscription?.unsubscribe();
+      };
+    }
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     // Hydrate from shared server-side database first so two browser sessions see the same data
     fetch("/api/v1/store", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: { data?: { store?: PlatformStore } } | null) => {
         if (!active) return;
         if (payload?.data?.store?.categories?.length) {
-          setStore(payload.data.store);
+          setStore((prev) => {
+            // Preserve active signed-in Supabase user when server store refreshes
+            const activeAuthUser = prev.currentUserId
+              ? prev.users.find((u) => u.id === prev.currentUserId)
+              : undefined;
+            const incomingUsers = payload.data!.store!.users;
+            const mergedUsers =
+              activeAuthUser && !incomingUsers.some((u) => u.id === activeAuthUser.id)
+                ? [activeAuthUser, ...incomingUsers]
+                : incomingUsers;
+            return {
+              ...payload.data!.store!,
+              users: mergedUsers,
+              currentUserId: activeAuthUser ? activeAuthUser.id : payload.data!.store!.currentUserId,
+            };
+          });
           setIsHydrated(true);
           return;
         }
@@ -273,6 +379,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(() => {
+    const supabase = createSupabaseBrowserClient();
+    if (supabase) {
+      void supabase.auth.signOut();
+    }
+    setStore((prev) => ({ ...prev, currentUserId: "" }));
     setIsAuthenticated(false);
     toast("Signed out", "You can sign back in anytime.");
   }, [toast]);
