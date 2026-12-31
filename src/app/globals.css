@@ -3,25 +3,33 @@
 :root {
   --bg: #f5f6f3;
   --surface: #ffffff;
+  --surface-soft: #edf0eb;
+  --surface-tinted: #f6faf0;
   --ink: #17211b;
-  --muted-ink: #68746b;
+  --ink-body: #2b362f;
+  --muted-ink: #69736b;
   --accent: #6f914f;
-  --accent-dark: #5b7840;
+  --accent-dark: #4e6b33;
   --soft-lime: #d9f2a2;
   --border: #dde4da;
   --muted-bg: #edf0eb;
+  --warn-bg: #f9efe0;
+  --warn-ink: #7c5012;
 }
 
 @theme inline {
   --color-background: var(--bg);
   --color-foreground: var(--ink);
   --color-surface: var(--surface);
+  --color-surface-tinted: var(--surface-tinted);
   --color-accent: var(--accent);
+  --color-accent-dark: var(--accent-dark);
   --color-lime-soft: var(--soft-lime);
   --color-border-subtle: var(--border);
   --color-muted: var(--muted-bg);
   --color-muted-foreground: var(--muted-ink);
   --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-fraunces), "Fraunces", Georgia, "Times New Roman", serif;
 }
 
 html,
@@ -31,6 +39,11 @@ body {
   font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-fraunces), "Fraunces", Georgia, "Times New Roman", serif;
+  font-variation-settings: "opsz" 48;
 }
 
 * {
@@ -55,4 +68,9 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.editorial-rule {
+  background-image: linear-gradient(to right, #dde4da, transparent);
+  height: 1px;
 }

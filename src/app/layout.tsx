@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
 import { ToastContainer } from "@/components/toasts";
@@ -10,10 +10,17 @@ const inter = Inter({
   display: "swap",
 });
 
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-fraunces",
+  display: "swap",
+  axes: ["opsz"],
+});
+
 export const metadata: Metadata = {
-  title: "Pain-to-Product — Discover pain. Validate demand. Build what people need.",
+  title: "Pain-to-Product — Real problems. Startup opportunities. First customers.",
   description:
-    "AI-powered problem discovery, semantic clustering, and demand validation platform connecting real-world problems with builders.",
+    "A social problem-discovery platform that turns everyday frustrations into consolidated problem statements, AI-framed startup ideas, and consent-based first customers.",
 };
 
 export default function RootLayout({
@@ -22,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
       <body className="min-h-screen bg-[#F5F6F3] text-[#17211B] antialiased">
         <StoreProvider>
           {children}

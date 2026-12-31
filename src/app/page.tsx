@@ -4,62 +4,73 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Sparkles,
-  Layers,
-  FlaskConical,
-  Users,
-  Rocket,
   ChevronDown,
-  MessageSquare,
-  Compass,
+  Handshake,
+  Lightbulb,
+  Network,
   ShieldCheck,
+  Sparkles,
+  Sun,
+  Users,
 } from "lucide-react";
 import { BrandLogo } from "@/components/logo";
-import { Badge, Button, Card, DemoBadge } from "@/components/ui";
+import { Badge, Button, Card, DemoBadge, EpistemicBadge } from "@/components/ui";
 
-const JOURNEY = [
-  { step: "01", title: "Problem Discovery", desc: "Capture real complaints from communities, residents, farmers, students, and SMBs." },
-  { step: "02", title: "AI Clustering", desc: "Group differently worded reports into master problem clusters without deleting originals." },
-  { step: "03", title: "Problem Intelligence", desc: "Separate verified facts, user reports, and AI-generated root-cause hypotheses." },
-  { step: "04", title: "Opportunity Discovery", desc: "Surface underserved segments, workarounds, and existing alternatives." },
-  { step: "05", title: "Demand Validation", desc: "Run surveys, interviews, waitlists, and refundable deposit experiments." },
-  { step: "06", title: "Build & Launch", desc: "Ship MVPs linked to the original problem and reach your first consenting testers." },
+const PILLARS = [
+  {
+    icon: Sparkles,
+    title: "The Discovery Feed",
+    desc: "Not a wall of complaints. Read real problem stories, collective patterns, surprising everyday insights, AI-framed startup ideas, and founder solution journeys.",
+    href: "/home",
+  },
+  {
+    icon: Sun,
+    title: "Problem of the Day",
+    desc: "A calm, magazine-cover daily edition unpacking one evidence-backed frustration — with original attributed reports, subproblems, and an open discussion.",
+    href: "/problem-of-the-day",
+  },
+  {
+    icon: Users,
+    title: "Problem Communities",
+    desc: "When people independently describe the same pain, they form a community where affected voices gather, confirm 'I face this too.', and guide solutions.",
+    href: "/communities",
+  },
+  {
+    icon: Network,
+    title: "Visual Problem Explorer",
+    desc: "Explore how scattered reports connect into subproblems, shared root-cause hypotheses, and startup idea angles — with clear explanations.",
+    href: "/explorer",
+  },
+  {
+    icon: Lightbulb,
+    title: "What Should Be Built Next?",
+    desc: "Every recurring problem reveals an AI-framed startup angle marked strictly as a hypothesis — zero fake market sizes or invented revenue claims.",
+    href: "/opportunities",
+  },
+  {
+    icon: Handshake,
+    title: "Get First Customers",
+    desc: "When your solution is ready, send transparent invitations strictly to native users who opted in. Private contact info stays hidden until they accept.",
+    href: "/first-customers",
+  },
 ];
 
 const FAQS = [
   {
-    q: "Does AI merge or delete my original problem report?",
-    a: "Never. Every original submission keeps its author attribution and full text. AI proposes semantic relationships (duplicate, related symptom, or shared root cause), and users can dispute or opt out anytime.",
+    q: "How is this different from a regular social network or Product Hunt?",
+    a: "Social feeds scatter complaints across thousands of disconnected threads, and launch sites start after you already built. Pain-to-Product starts at the real problem — connecting similar experiences, framing testable startup angles, and helping founders reach consenting first users.",
   },
   {
-    q: "Are the numbers and profiles shown on the platform real users?",
-    a: "Not yet. This workspace ships with clearly labelled demo data across Indian agriculture, urban sewage, education, healthcare, transport, housing, and SMB operations so you can evaluate the complete workflow honestly.",
+    q: "Does AI invent problems or delete my original post?",
+    a: "Never. Every original post and attributed public Q&A report remains intact with source credit. AI-generated startup angles and root causes are explicitly tagged as hypotheses, and users can dispute incorrect cluster groupings.",
   },
   {
-    q: "Do I need an OpenAI or Gemini API key to test the AI clustering?",
-    a: "No. Pain-to-Product includes a provider-abstracted semantic engine that runs locally out of the box. You can switch to OpenAI/Gemini + PostgreSQL/pgvector using environment variables when deploying.",
+    q: "How does 'Get First Customers' protect privacy?",
+    a: "Private emails are never exposed automatically. External contributors from public Q&A sources (like Stack Exchange or Hacker News) are never contacted. Only native Pain-to-Product users who explicitly opt in receive transparent invitations they can accept or decline.",
   },
   {
-    q: "How does Pain-to-Product protect beta tester privacy?",
-    a: "Private contact details are never exposed automatically. Founders send interview or beta invitations inside the platform, and testers explicitly choose to accept, decline, or block.",
-  },
-];
-
-const SAMPLE_TESTIMONIALS = [
-  {
-    quote: "Instead of building another dashboard nobody asked for, seeing 5 differently worded sewage reports connected under one root cause instantly clarified what to interview residents about.",
-    author: "Sample Founder Perspective",
-    role: "CivicTech Builder (Illustrative Quote)",
-  },
-  {
-    quote: "Separating likes from actual interviews and deposits keeps our team honest before committing three months of engineering.",
-    author: "Sample Product Lead Perspective",
-    role: "Early-Stage SaaS (Illustrative Quote)",
-  },
-  {
-    quote: "I can report a real problem once, keep my credit, and get invited to test solutions only when I consent.",
-    author: "Sample Contributor Perspective",
-    role: "Community Member (Illustrative Quote)",
+    q: "Are 'I face this too.' confirmations different from likes?",
+    a: "Yes. Likes express appreciation for a story; 'I face this too.' is a deduplicated lived-experience confirmation (maximum one per account) used to identify which problems truly affect multiple people.",
   },
 ];
 
@@ -68,17 +79,17 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#F5F6F3] text-[#17211B]">
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-[#DDE4DA] bg-[#F5F6F3]/90 backdrop-blur">
+      {/* Editorial Top Nav */}
+      <header className="sticky top-0 z-40 border-b border-[#DDE4DA] bg-[#F5F6F3]/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/">
             <BrandLogo />
           </Link>
-          <nav className="hidden items-center gap-6 text-sm text-[#68746B] md:flex">
-            <a href="#how-it-works" className="hover:text-[#17211B]">How it works</a>
-            <a href="#clustering" className="hover:text-[#17211B]">AI Clustering</a>
-            <a href="#validation" className="hover:text-[#17211B]">Validation</a>
-            <a href="#faq" className="hover:text-[#17211B]">FAQ</a>
+          <nav className="hidden items-center gap-6 text-[13px] font-medium text-[#69736B] md:flex">
+            <Link href="/home" className="hover:text-[#17211B]">Discover</Link>
+            <Link href="/problem-of-the-day" className="hover:text-[#17211B]">Problem of the Day</Link>
+            <Link href="/explorer" className="hover:text-[#17211B]">Visual Explorer</Link>
+            <Link href="/first-customers" className="hover:text-[#17211B]">Get First Customers</Link>
           </nav>
           <div className="flex items-center gap-2">
             <Link href="/auth">
@@ -86,229 +97,172 @@ export default function LandingPage() {
             </Link>
             <Link href="/home">
               <Button variant="primary" size="sm">
-                Discover Problems <ArrowRight className="h-3.5 w-3.5" />
+                Open Discover <ArrowRight className="h-3.5 w-3.5 text-[#D9F2A2]" />
               </Button>
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-18">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
+      {/* Editorial Hero */}
+      <section className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-20">
+        <div className="grid items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <Badge variant="lime" className="mb-4 px-3 py-1">
-              <Sparkles className="h-3 w-3" />
-              Discover pain. Validate demand. Build what people need.
-            </Badge>
-            <h1 className="text-4xl font-semibold tracking-tight text-[#17211B] sm:text-5xl leading-[1.08]">
-              Stop guessing what to build. Discover what people need.
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#C7DFB1] bg-[#F6FAF0] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4E6B33]">
+              Real problems · Startup ideas · First customers
+            </div>
+
+            <h1 className="mt-5 font-display text-[2.5rem] font-normal leading-[1.06] tracking-[-0.03em] text-[#17211B] sm:text-[3.6rem]">
+              Everyday frustrations, turned into what gets built next.
             </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#68746B]">
-              An AI-powered platform that connects real-world problems, emerging opportunities, and
-              the people who can build solutions — with full source attribution and honest demand
-              validation.
+
+            <p className="mt-5 max-w-xl text-[15.5px] leading-[1.6] text-[#4E5A51]">
+              People share real problems in their own words. We connect similar experiences into clear Problem Statements, reveal AI-framed startup ideas, and help founders reach consenting first customers.
             </p>
+
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link href="/home">
                 <Button variant="primary" size="lg">
-                  Discover Problems <ArrowRight className="h-4 w-4" />
+                  Explore Discover <ArrowRight className="h-4 w-4 text-[#D9F2A2]" />
                 </Button>
               </Link>
-              <Link href="/auth?mode=signup">
+              <Link href="/first-customers">
                 <Button variant="outline" size="lg">
-                  Start Building
+                  Get First Customers
                 </Button>
               </Link>
             </div>
-            <p className="mt-4 text-xs text-[#68746B]">
-              Interactive prototype ships with clearly labelled sample data. No API keys needed to explore.
+
+            <p className="mt-4 text-xs text-[#69736B]">
+              Zero fabricated users or vanity metrics. Live public Q&amp;A signals carry full source attribution.
             </p>
           </div>
 
-          {/* Product Interface Preview */}
+          {/* Art-Directed Product Preview */}
           <div className="lg:col-span-6">
-            <Card className="overflow-hidden border-[#CFD8CB] bg-white p-4 shadow-[0_12px_36px_rgba(23,33,27,0.06)] sm:p-5">
-              <div className="mb-3 flex items-center justify-between border-b border-[#EDF0EB] pb-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#17211B]">
-                  <Sparkles className="h-4 w-4 text-[#6F914F]" />
-                  AI Semantic Cluster Preview
-                </div>
+            <div className="overflow-hidden rounded-[26px] bg-[#17211B] p-6 text-white shadow-[0_18px_48px_rgba(23,33,27,0.12)] sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-4">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D9F2A2]">
+                  <Sun className="h-3.5 w-3.5" /> Example Edition Preview
+                </span>
                 <DemoBadge />
               </div>
 
-              <div className="space-y-2 text-xs">
-                {[
-                  "“Drainage water is overflowing outside my society.”",
-                  "“Our road is full of dirty sewage water.”",
-                  "“Untreated wastewater is entering the river.”",
-                  "“Open drains near our school smell terrible.”",
-                  "“Municipal drainage is not maintained properly.”",
-                ].map((quote, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[#EDF0EB] bg-[#F5F6F3] px-3 py-2"
-                  >
-                    <span className="text-[#38443C]">{quote}</span>
-                    <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-[#6F914F] border border-[#DDE4DA]">
-                      Report {idx + 1}
-                    </span>
-                  </div>
-                ))}
+              <h2 className="mt-5 font-display text-[1.55rem] font-normal leading-snug text-white">
+                Finding reliable local service professionals takes too many calls.
+              </h2>
+
+              <div className="mt-4 space-y-2 text-xs text-[#D0DBD2]">
+                <div className="rounded-xl border border-white/12 bg-white/5 px-3.5 py-2.5">
+                  &ldquo;Why do we have to call five different electricians before someone actually agrees to come?&rdquo;
+                </div>
+                <div className="rounded-xl border border-white/12 bg-white/5 px-3.5 py-2.5">
+                  &ldquo;No upfront diagnostic pricing — every repair feels like a guess until they arrive.&rdquo;
+                </div>
               </div>
 
-              <div className="mt-4 rounded-2xl border border-[#C7DFB1] bg-[#F4F9EB] p-3.5">
+              <div className="mt-5 rounded-2xl bg-[#F6FAF0] p-4 text-[#17211B]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-[#4A6830]">
-                    Proposed Master Problem
+                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#4E6B33]">
+                    Startup Idea Angle
                   </span>
-                  <Badge variant="lime">89% confidence</Badge>
+                  <EpistemicBadge kind="ai_hypothesis" className="text-[10px]" />
                 </div>
-                <div className="mt-1 text-sm font-semibold text-[#17211B]">
-                  Urban Sewage and Wastewater Management Challenges
-                </div>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {["Drainage overflow", "Untreated wastewater", "Poor municipal maintenance", "Public sanitation"].map((sub) => (
-                    <Badge key={sub} variant="outline" className="bg-white text-[10.5px]">
-                      {sub}
-                    </Badge>
-                  ))}
-                </div>
+                <p className="mt-1.5 font-display text-[1.05rem] font-medium leading-snug">
+                  Photo-guided home repair diagnostics paired with vetted local specialists and transparent arrival windows.
+                </p>
               </div>
-            </Card>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className="border-y border-[#DDE4DA] bg-white py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <Badge variant="accent">Platform Journey</Badge>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-              From scattered complaints to your first paying customers.
-            </h2>
-            <p className="mt-2 text-sm text-[#68746B]">
-              A disciplined workflow inspired by social feeds, structured research tools, and
-              product discovery communities.
-            </p>
-          </div>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {JOURNEY.map((item) => (
-              <div
-                key={item.step}
-                className="rounded-2xl border border-[#DDE4DA] bg-[#F5F6F3]/60 p-5"
-              >
-                <span className="text-xs font-semibold tabular-nums text-[#6F914F]">
-                  {item.step}
-                </span>
-                <h3 className="mt-2 text-sm font-semibold text-[#17211B]">{item.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#68746B]">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Feature Pillars */}
-      <section id="clustering" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="grid gap-5 md:grid-cols-2">
-          <Card className="p-6">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EDF0EB] text-[#6F914F]">
-              <Compass className="h-5 w-5" />
-            </div>
-            <h3 className="text-base font-semibold">Discover real-world problems</h3>
-            <p className="mt-1.5 text-sm text-[#68746B]">
-              An X-style social feed paired with Instagram-inspired visual discovery and natural
-              language search across 12 industries.
-            </p>
-          </Card>
-
-          <Card className="p-6">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#D9F2A2] text-[#17211B]">
-              <Layers className="h-5 w-5" />
-            </div>
-            <h3 className="text-base font-semibold">AI-powered problem clustering</h3>
-            <p className="mt-1.5 text-sm text-[#68746B]">
-              Distinguishes probable duplicates, related symptoms, and shared root causes. Users can
-              dispute clusters, and moderators review splits or merges.
-            </p>
-          </Card>
-
-          <Card id="validation" className="p-6">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EDF0EB] text-[#6F914F]">
-              <FlaskConical className="h-5 w-5" />
-            </div>
-            <h3 className="text-base font-semibold">Validate demand before building</h3>
-            <p className="mt-1.5 text-sm text-[#68746B]">
-              Track likes, expressions of interest, waitlists, completed interviews, deposits, and
-              actual purchases separately so you never confuse vanity metrics with demand.
-            </p>
-          </Card>
-
-          <Card className="p-6">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EDF0EB] text-[#6F914F]">
-              <Users className="h-5 w-5" />
-            </div>
-            <h3 className="text-base font-semibold">Find first customers & launch</h3>
-            <p className="mt-1.5 text-sm text-[#68746B]">
-              Invite consenting problem contributors for interviews or private beta tests, then
-              publish launches linked directly to the original master problem.
-            </p>
-          </Card>
-        </div>
-      </section>
-
-      {/* Sample Perspectives (Clearly Labelled) */}
+      {/* Experience Pillars */}
       <section className="border-y border-[#DDE4DA] bg-white py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight">Community Perspectives</h2>
-              <p className="mt-1 text-sm text-[#68746B]">
-                Illustrative sample quotes demonstrating intended user workflows — not fabricated
-                customer testimonials.
-              </p>
+          <div className="max-w-2xl">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6F914F]">
+              Product Experience
             </div>
-            <DemoBadge />
+            <h2 className="mt-2 font-display text-[2rem] font-medium leading-tight tracking-[-0.02em] text-[#17211B]">
+              Designed like a discovery publication, built for real solutions.
+            </h2>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {SAMPLE_TESTIMONIALS.map((t, i) => (
-              <Card key={i} className="bg-[#F5F6F3]/60 p-5">
-                <MessageSquare className="mb-3 h-4 w-4 text-[#6F914F]" />
-                <p className="text-sm leading-relaxed text-[#2D3831]">&ldquo;{t.quote}&rdquo;</p>
-                <div className="mt-4 border-t border-[#DDE4DA] pt-3">
-                  <div className="text-xs font-semibold text-[#17211B]">{t.author}</div>
-                  <div className="text-[11px] text-[#68746B]">{t.role}</div>
-                </div>
-              </Card>
-            ))}
+
+          <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {PILLARS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link key={item.href} href={item.href} className="group">
+                  <Card className="flex h-full flex-col justify-between p-6 transition-all group-hover:border-[#6F914F] group-hover:-translate-y-0.5">
+                    <div>
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F6FAF0] text-[#4E6B33]">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <h3 className="mt-4 font-display text-lg font-medium text-[#17211B]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#69736B]">
+                        {item.desc}
+                      </p>
+                    </div>
+                    <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#4E6B33]">
+                      Explore <ArrowRight className="h-3.5 w-3.5" />
+                    </div>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Honest Data Commitment */}
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="grid gap-6 rounded-[26px] border border-[#C7DFB1] bg-[#F6FAF0] p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7">
+            <Badge variant="lime" className="mb-3">
+              <ShieldCheck className="h-3 w-3" /> Non-Negotiable Integrity
+            </Badge>
+            <h2 className="font-display text-[1.9rem] font-medium leading-tight text-[#17211B]">
+              Real voices. Clear hypotheses. Consent before contact.
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-[#4E5A51]">
+              Every metric traces back to an actual submission or attributed public Q&amp;A signal. Likes never inflate lived-experience confirmations. AI ideas are labelled as hypotheses — never disguised as validated demand.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+            <Link href="/home">
+              <Button variant="primary" size="lg">Enter Discover</Button>
+            </Link>
+            <Link href="/legal#attribution">
+              <Button variant="outline" size="lg">Attribution Policy</Button>
+            </Link>
           </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <h2 className="mb-6 text-center text-2xl font-semibold tracking-tight">
-          Frequently Asked Questions
+      <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
+        <h2 className="mb-6 text-center font-display text-[1.9rem] font-medium text-[#17211B]">
+          Questions people ask
         </h2>
         <div className="space-y-2.5">
           {FAQS.map((faq, i) => (
-            <div key={i} className="rounded-2xl border border-[#DDE4DA] bg-white overflow-hidden">
+            <div key={i} className="overflow-hidden rounded-[20px] border border-[#DDE4DA] bg-white">
               <button
                 onClick={() => setOpenFaq(openFaq === i ? null : i)}
                 className="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-medium text-[#17211B] cursor-pointer"
               >
                 {faq.q}
                 <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-[#68746B] transition-transform ${
+                  className={`h-4 w-4 shrink-0 text-[#69736B] transition-transform ${
                     openFaq === i ? "rotate-180" : ""
                   }`}
                 />
               </button>
               {openFaq === i && (
-                <div className="border-t border-[#EDF0EB] px-5 py-3.5 text-sm leading-relaxed text-[#68746B]">
+                <div className="border-t border-[#EDF0EB] px-5 py-3.5 text-sm leading-relaxed text-[#69736B]">
                   {faq.a}
                 </div>
               )}
@@ -317,48 +271,19 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Bottom CTA */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <div className="flex flex-col items-center justify-between gap-6 rounded-3xl bg-[#17211B] px-6 py-10 text-center text-white sm:flex-row sm:px-10 sm:text-left">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight">
-              Ready to explore real problems?
-            </h2>
-            <p className="mt-1.5 text-sm text-[#C4D0C7]">
-              Jump straight into the interactive feed, AI clusters, opportunities, and validation lab.
-            </p>
-          </div>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link href="/home">
-              <Button variant="lime" size="lg">
-                <Rocket className="h-4 w-4" /> Enter Platform
-              </Button>
-            </Link>
-            <Link href="/intelligence">
-              <Button variant="outline" size="lg" className="bg-transparent text-white border-[#3B4C42] hover:bg-[#26352C]">
-                View AI Clusters
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {/* Footer */}
       <footer className="border-t border-[#DDE4DA] bg-white py-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#68746B] sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#69736B] sm:px-6">
           <div className="flex items-center gap-3">
             <BrandLogo size={22} />
-            <span className="hidden sm:inline">· Discover pain. Validate demand. Build what people need.</span>
+            <span className="hidden sm:inline">· Everyday problems. Real opportunities. First customers.</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
-            <Link href="/intelligence" className="hover:text-[#17211B]">About</Link>
-            <Link href="/organisations" className="hover:text-[#17211B]">Organisations</Link>
+            <Link href="/problem-of-the-day" className="hover:text-[#17211B]">Problem of the Day</Link>
+            <Link href="/communities" className="hover:text-[#17211B]">Communities</Link>
             <Link href="/legal#privacy" className="hover:text-[#17211B]">Privacy</Link>
             <Link href="/legal#terms" className="hover:text-[#17211B]">Terms</Link>
             <Link href="/legal#attribution" className="hover:text-[#17211B]">Attribution</Link>
-            <Link href="/admin" className="inline-flex items-center gap-1 hover:text-[#17211B]">
-              <ShieldCheck className="h-3.5 w-3.5" /> Moderation
-            </Link>
           </div>
         </div>
       </footer>
